@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4efe7">
+  <title>Abigaiu Porto Beauty | Controle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div id="authView" class="auth-shell">
+    <section class="auth-brand-panel" aria-label="Abigaiu Porto Beauty">
+      <div class="auth-brand-content">
+        <p class="auth-brand-kicker">BELEZA · CUIDADO · GESTÃO</p>
+        <h1 class="auth-brand-name">ABIGAIU PORTO</h1>
+        <p class="auth-brand-subtitle">B E A U T Y</p>
+        <div class="auth-brand-rule"></div>
+        <p class="auth-brand-caption">Organização e cuidado<br>em cada detalhe do seu negócio.</p>
+      </div>
+      <span class="auth-orbit auth-orbit-one" aria-hidden="true"></span>
+      <span class="auth-orbit auth-orbit-two" aria-hidden="true"></span>
+    </section>
+    <section class="auth-card">
+      <p class="eyebrow">ÁREA EXCLUSIVA</p>
+      <h2 class="auth-heading">Bem-vinda de volta.</h2>
+      <p class="muted">Acesse sua área de gestão.</p>
+      <div id="configWarning" class="notice warning hidden">Configure a URL e a chave pública do seu projeto Supabase no arquivo <b>app.js</b> para começar.</div>
+      <form id="authForm" class="stack">
+        <label>E-mail<input id="authEmail" type="email" autocomplete="email" required placeholder="seu@email.com"></label>
+        <label>Senha<input id="authPassword" type="password" autocomplete="current-password" required minlength="6" placeholder="Mínimo de 6 caracteres"></label>
+        <button id="authSubmit" class="primary wide" type="submit">Entrar</button>
+      </form>
+      <div class="auth-actions">
+        <button id="showSignup" class="text-button" type="button">Criar minha conta</button>
+        <button id="forgotPassword" class="text-button" type="button">Esqueci a senha</button>
+      </div>
+      <p id="authMessage" class="form-message" aria-live="polite"></p>
+      <p class="tiny muted">Se criar uma conta, confirme o e-mail caso o Supabase solicite.</p>
+    </section>
+  </div>
+
+  <div id="appView" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand"><div class="sidebar-wordmark"><b>ABIGAIU PORTO</b><span>BEAUTY</span></div></div>
+      <nav class="nav-list" aria-label="Menu principal">
+        <button class="nav-link active" data-page="dashboard"><span>◫</span> Visão geral</button>
+        <button class="nav-link" data-page="attendances"><span>＋</span> Atendimentos</button>
+        <button class="nav-link" data-page="expenses"><span>−</span> Despesas</button>
+        <button class="nav-link" data-page="services"><span>◇</span> Serviços e preços</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="user-email" id="userEmail"></div>
+        <button id="logoutBtn" class="nav-link logout"><span>↪</span> Sair da conta</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div><p class="eyebrow">ABIGAIU PORTO BEAUTY</p><h2 id="pageTitle">Visão geral</h2></div>
+        <div class="topbar-right"><label class="month-picker">Mês <input type="month" id="monthFilter"></label><button id="quickAdd" class="primary">＋ Novo atendimento</button></div>
+      </header>
+
+      <section id="dashboardPage" class="page">
+        <div class="welcome-row"><div><h3>Seu financeiro, sem complicação.</h3><p class="muted">Acompanhe o que entrou, o que saiu e seus atendimentos.</p></div></div>
+        <div class="metrics-grid">
+          <article class="metric"><span>Recebido</span><strong id="metricReceived">R$ 0,00</strong><small>Pagamentos recebidos no mês</small></article>
+          <article class="metric"><span>Despesas</span><strong id="metricExpenses">R$ 0,00</strong><small>Custos registrados no mês</small></article>
+          <article class="metric"><span>Resultado</span><strong id="metricProfit">R$ 0,00</strong><small>Recebido menos despesas</small></article>
+          <article class="metric"><span>Atendimentos</span><strong id="metricCount">0</strong><small>Atendimentos registrados</small></article>
+        </div>
+        <div class="dashboard-grid">
+          <section class="panel"><div class="panel-heading"><div><h3>Últimos atendimentos</h3><p class="muted">Registros mais recentes do mês</p></div><button class="text-button" data-go="attendances">Ver todos</button></div><div id="recentAttendances" class="table-wrap"></div></section>
+          <section class="panel quick-panel"><h3>Acesso rápido</h3><button class="quick-action" data-go="attendances">＋ <span><b>Registrar atendimento</b><small>Anote os serviços realizados</small></span></button><button class="quick-action" data-go="expenses">− <span><b>Lançar despesa</b><small>Registre compras e custos</small></span></button><button class="quick-action" data-go="services">◇ <span><b>Editar catálogo</b><small>Atualize seus serviços e preços</small></span></button></section>
+        </div>
+      </section>
+
+      <section id="attendancesPage" class="page hidden">
+        <div class="section-heading"><div><h3>Atendimentos</h3><p class="muted">Registre somente os serviços que realmente realizou.</p></div><button id="newAttendanceBtn" class="primary">＋ Registrar atendimento</button></div>
+        <div class="panel form-panel" id="attendanceFormPanel">
+          <div class="panel-heading"><div><h3 id="attendanceFormTitle">Novo atendimento</h3><p class="muted">O preço sugerido vem do catálogo e pode ser ajustado.</p></div><button id="cancelAttendanceEdit" class="text-button hidden" type="button">Cancelar edição</button></div>
+          <form id="attendanceForm" class="form-grid">
+            <input type="hidden" id="attendanceId">
+            <label>Cliente<input id="clientName" required maxlength="100" placeholder="Nome da cliente"></label>
+            <label>Data do atendimento<input id="attendanceDate" type="date" required></label>
+            <label class="full">Serviços realizados<select id="servicePicker"><option value="">Selecione um serviço para adicionar</option></select></label>
+            <div class="full"><div id="selectedServices" class="selected-services"><p class="muted empty-hint">Nenhum serviço adicionado.</p></div></div>
+            <label>Desconto (R$)<input id="discount" type="number" min="0" step="0.01" value="0"></label>
+            <label>Valor total (R$)<input id="totalAmount" type="number" min="0" step="0.01" value="0" required></label>
+            <label>Valor recebido (R$)<input id="receivedAmount" type="number" min="0" step="0.01" value="0" required></label>
+            <label>Forma de pagamento<select id="paymentMethod"><option value="Pix">Pix</option><option value="Dinheiro">Dinheiro</option><option value="Cartão de débito">Cartão de débito</option><option value="Cartão de crédito">Cartão de crédito</option><option value="Transferência">Transferência</option><option value="Outro">Outro</option></select></label>
+            <label class="full">Observações<textarea id="attendanceNotes" rows="2" placeholder="Anotações opcionais"></textarea></label>
+            <div class="form-footer full"><p id="attendanceFormMessage" class="form-message" aria-live="polite"></p><button class="primary" type="submit">Salvar atendimento</button></div>
+          </form>
+        </div>
+        <div class="panel"><div class="panel-heading"><div><h3>Histórico</h3><p class="muted">Você pode editar ou excluir um registro.</p></div><span class="count-pill" id="attendanceCount">0 registros</span></div><div id="attendanceTable" class="table-wrap"></div></div>
+      </section>
+
+      <section id="expensesPage" class="page hidden">
+        <div class="section-heading"><div><h3>Despesas</h3><p class="muted">Registre materiais, produtos e outros custos do negócio.</p></div></div>
+        <div class="panel form-panel"><h3>Nova despesa</h3><form id="expenseForm" class="form-grid">
+          <label>Descrição<input id="expenseDescription" required maxlength="120" placeholder="Ex.: compra de esmaltes"></label>
+          <label>Data<input id="expenseDate" type="date" required></label>
+          <label>Categoria<select id="expenseCategory"><option>Materiais</option><option>Produtos</option><option>Equipamentos</option><option>Aluguel</option><option>Contas</option><option>Marketing</option><option>Outros</option></select></label>
+          <label>Valor (R$)<input id="expenseAmount" type="number" min="0.01" step="0.01" required placeholder="0,00"></label>
+          <div class="form-footer full"><p id="expenseMessage" class="form-message" aria-live="polite"></p><button class="primary" type="submit">Salvar despesa</button></div>
+        </form></div>
+        <div class="panel"><div class="panel-heading"><h3>Despesas do período</h3><span class="count-pill" id="expenseCount">0 registros</span></div><div id="expenseTable" class="table-wrap"></div></div>
+      </section>
+
+      <section id="servicesPage" class="page hidden">
+        <div class="section-heading"><div><h3>Serviços e preços</h3><p class="muted">Seu catálogo padrão. Alterar aqui não muda atendimentos antigos.</p></div></div>
+        <div class="panel form-panel"><h3>Cadastrar serviço</h3><form id="serviceForm" class="form-grid">
+          <label>Nome do serviço<input id="serviceName" required maxlength="120" placeholder="Nome do serviço"></label>
+          <label>Categoria<select id="serviceCategory"><option>Cílios</option><option>Unhas</option><option>Sobrancelhas</option><option>Mãos e pés</option><option>Outros</option></select></label>
+          <label>Preço padrão (R$)<input id="servicePrice" type="number" min="0" step="0.01" placeholder="Deixe vazio se combinar na hora"></label>
+          <div class="form-footer full"><p id="serviceMessage" class="form-message" aria-live="polite"></p><button class="primary" type="submit">Adicionar serviço</button></div>
+        </form></div>
+        <div class="panel"><div class="panel-heading"><h3>Catálogo cadastrado</h3><span class="count-pill" id="serviceCount">0 serviços</span></div><div id="serviceTable" class="table-wrap"></div></div>
+      </section>
+      <footer class="app-footer">Abigaiu Porto Beauty · Controle de atendimentos e financeiro</footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
